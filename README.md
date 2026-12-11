@@ -20,7 +20,7 @@ corrective web search when the evidence is thin → generate with citations.
 | Auth      | Per-user accounts, scrypt passwords, HS256 JWT, admin role                   |
 
 **Without API keys the app still runs.** Retrieval uses deterministic offline
-embeddings and answers are explicitly labelled offline — they are never passed
+embeddings and answers are explicitly labelled offline - they are never passed
 off as model output. See [Degraded mode](#degraded-mode).
 
 ---
@@ -118,7 +118,7 @@ stateDiagram-v2
 | Node       | What it does                                                                |
 | ---------- | --------------------------------------------------------------------------- |
 | `memory`   | Recent turns (token-budgeted), rolling summary, semantically recalled facts  |
-| `rewrite`  | Resolves pronouns against history — "what about its pricing?" retrieves nothing on its own |
+| `rewrite`  | Resolves pronouns against history - "what about its pricing?" retrieves nothing on its own |
 | `retrieve` | Dense + keyword, RRF fused, cross-encoder reranked, scoped to the caller     |
 | `grade`    | Scores the evidence; weak or empty reroutes to the web (corrective RAG)      |
 | `web`      | Tavily or DuckDuckGo, on user request or as a correction                     |
@@ -239,12 +239,12 @@ erDiagram
 | ---------------------------------- | ---------------------------------------------------------- |
 | `ix_chunks_embedding_hnsw`         | HNSW cosine, `m=16, ef_construction=200`                    |
 | `ix_memories_embedding_hnsw`       | Long-term recall was doing a sequential scan with no index  |
-| `ix_chunks_content_tsv` (GIN)      | On a **stored generated column** — `to_tsvector(content)` per row forced a full scan on every keyword search |
+| `ix_chunks_content_tsv` (GIN)      | On a **stored generated column** - `to_tsvector(content)` per row forced a full scan on every keyword search |
 | `ix_messages_conversation_created` | Every transcript load is "this chat, in order"              |
 | `ix_conversations_user_updated`    | The sidebar query                                           |
 | `ix_documents_user_hash`           | Upload deduplication by content hash                        |
 
-`hnsw.ef_search` is set per connection (`HNSW_EF_SEARCH`, default 100) — it is
+`hnsw.ef_search` is set per connection (`HNSW_EF_SEARCH`, default 100) - it is
 the main recall-versus-latency dial. Raise it before touching `m`.
 
 ### Two invariants
@@ -277,7 +277,7 @@ The app runs without API keys, and says so.
 What it will **not** do is silently fake a real vector. The previous
 implementation caught every exception in the embedding path and returned locally
 hashed vectors, so a bad key, a wrong region or a transient 503 wrote garbage
-into the same column as real embeddings — with no error, and no way to tell them
+into the same column as real embeddings - with no error, and no way to tell them
 apart afterwards. Now a configured-but-failing provider raises
 (`STRICT_EMBEDDINGS`, mandatory in production).
 
@@ -299,7 +299,7 @@ because the pgvector column is fixed-width and a mismatch would fail on insert.
 | Control            | Implementation                                                            |
 | ------------------ | ------------------------------------------------------------------------- |
 | Authentication     | scrypt (RFC 7914) passwords, HS256 JWT access + refresh, stdlib only       |
-| Session revocation | `users.token_version` — password change or sign-out-everywhere invalidates every issued token immediately |
+| Session revocation | `users.token_version` - password change or sign-out-everywhere invalidates every issued token immediately |
 | Authorisation      | Ownership checked in one place (`api/deps.py`) and again in retrieval SQL  |
 | Enumeration        | Login pads failed attempts to a fixed floor; unknown emails still run a hash; foreign ids return 404, not 403 |
 | Uploads            | Type allowlist, magic-byte sniffing, size cap, content-hash dedup          |
@@ -314,7 +314,7 @@ because the pgvector column is fixed-width and a mismatch would fail on insert.
 **Arbitrary file read.** `image_path` used to arrive in the chat request body
 and flow into `Path(path).read_bytes()`. A client could send `/etc/passwd`, or a
 `gs://` URL for any bucket the service account could reach, and the bytes were
-base64-encoded and shipped to a third-party embedding API — a blind file read
+base64-encoded and shipped to a third-party embedding API - a blind file read
 with exfiltration. The field is gone from the schema; the image is now derived
 server-side from a document row already checked for ownership, and
 `storage.assert_safe_path` re-validates on every read so a future caller that
@@ -380,12 +380,12 @@ What the Terraform gives you:
 - Cloud SQL with **private IP only**, regional HA, PITR and deletion protection
   in production
 - A VPC connector so Cloud Run reaches the database privately
-- The **backend is not publicly invokable** — only the frontend's service account
+- The **backend is not publicly invokable** - only the frontend's service account
   can call it (`expose_backend_publicly` opts out, for running the harness)
 - Per-secret IAM rather than a project-wide `secretAccessor`
 - A generated JWT signing key that never enters tfvars or your shell history
 - `cpu_idle = false` so SSE streams are not throttled between tokens
-- 900s request timeout — long generations exceed Cloud Run's 300s default
+- 900s request timeout - long generations exceed Cloud Run's 300s default
 
 **Migrations run as a Cloud Run job, not in the container command.** With more
 than one instance, `alembic upgrade head` on startup means every replica races

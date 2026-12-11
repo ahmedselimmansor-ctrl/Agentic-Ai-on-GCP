@@ -1,7 +1,7 @@
 # Evaluation harness
 
 A RAG pipeline degrades quietly. Change the chunk size, swap an embedding model,
-adjust a fusion weight, and nothing throws — retrieval just gets worse, and you
+adjust a fusion weight, and nothing throws - retrieval just gets worse, and you
 find out from users. This harness exists so that regression shows up as a red
 build instead.
 
@@ -18,7 +18,7 @@ Exit codes: `0` pass, `1` a gate failed, `2` could not run.
 
 The previous version scored a four-row fixture dictionary with a keyword matcher
 that shared no code with the application. It reported `recall@3 = 1.0` whatever
-the product did — a green build that guaranteed nothing.
+the product did - a green build that guaranteed nothing.
 
 This version imports the application's own modules:
 
@@ -44,11 +44,11 @@ Retrieval and generation are scored and gated **separately**. A chunking change
 can lift answer quality while quietly destroying recall; one blended number
 hides exactly that.
 
-**Retrieval** — did we find the right evidence?
+**Retrieval** - did we find the right evidence?
 `recall@k`, `precision@k`, `MRR`, `nDCG@k`, `hit_rate`, `context_precision`,
 `context_recall`.
 
-**Generation** — did we use it honestly?
+**Generation** - did we use it honestly?
 `faithfulness` (are the answer's claims grounded in the retrieved context?),
 `answer_relevance` (F1 against the reference), `refusal_correctness`.
 
@@ -59,15 +59,15 @@ precision because there is nothing to recall.
 
 > These are deterministic lexical proxies. An LLM-as-judge pass is strictly
 > better for faithfulness, but it cannot run offline, costs money per commit and
-> is non-deterministic — a bad fit for a CI gate. Use these to catch
+> is non-deterministic - a bad fit for a CI gate. Use these to catch
 > regressions; use human review on a release candidate.
 
 ## The dataset
 
-`datasets/corpus.jsonl` — ten documents of real prose, chunked by the production
+`datasets/corpus.jsonl` - ten documents of real prose, chunked by the production
 chunker at eval time.
 
-`datasets/rag_eval.jsonl` — eighteen labelled questions in four categories,
+`datasets/rag_eval.jsonl` - eighteen labelled questions in four categories,
 because scoring only easy questions produces a falsely reassuring number:
 
 | Category       | n  | What it catches                                        |
@@ -75,7 +75,7 @@ because scoring only easy questions produces a falsely reassuring number:
 | `direct`       | 10 | Ordinary single-document lookups                        |
 | `multi-hop`    | 3  | Answers spanning two documents                          |
 | `adversarial`  | 3  | Keyword fragments, symbols (`<=>`), rambling phrasing    |
-| `unanswerable` | 2  | Not in the corpus — the system must refuse              |
+| `unanswerable` | 2  | Not in the corpus - the system must refuse              |
 
 Gold labels are document ids, so the metrics survive a chunking change. Adding
 a question means one line in the JSONL, and `test_harness.py` enforces that
@@ -91,7 +91,7 @@ REGRESSION_TOLERANCE = 0.03
 
 Two independent checks:
 
-1. **Absolute floors.** Set from measured behaviour, not aspiration — a gate
+1. **Absolute floors.** Set from measured behaviour, not aspiration - a gate
    nobody can pass gets disabled, and a gate that never fires is decoration.
 2. **Regression against `baselines/offline.json`.** Any metric more than 0.03
    below the recorded baseline fails. Latency and row counts are excluded:
